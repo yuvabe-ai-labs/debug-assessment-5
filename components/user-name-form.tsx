@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -46,14 +45,6 @@ export function UserNameForm({ user, onSave, className, ...props }: UserNameForm
   })
 
   const [isSaving, setIsSaving] = React.useState(false)
-
-  useEffect(() => {
-    if (!user) return
-    reset({
-      name: user.name,
-      bio: user.bio ?? "",
-    })
-  }, [user, reset])
 
   function onSubmit(values: FormValues) {
     setIsSaving(true)
