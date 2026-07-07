@@ -1,11 +1,10 @@
 import { Badge } from "@/components/ui/badge"
 
 interface PostStatusBadgeProps {
-  status: string
+  isPublished?: boolean
 }
 
-export function PostStatusBadge({ status }: PostStatusBadgeProps) {
-  const isPublished = status === "published"
+export function PostStatusBadge({ isPublished }: PostStatusBadgeProps) {
   const variant = isPublished ? "default" : "outline"
   const label = isPublished ? "Published" : "Draft"
   return <Badge variant={variant}>{label}</Badge>
