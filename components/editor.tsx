@@ -18,11 +18,13 @@ import { Icons } from "@/components/icons"
 
 interface EditorProps {
   post: { id: string; title: string; content: any; published: boolean }
+  editorRef?: React.RefObject<EditorJS | null>
+  onContentChange?: () => void
 }
 
 type FormData = z.infer<typeof postPatchSchema>
 
-export function Editor({ post }: EditorProps) {
+export function Editor({ post, editorRef, onContentChange }: EditorProps) {
   const { register, handleSubmit } = useForm<FormData>({
     resolver: zodResolver(postPatchSchema),
   })
@@ -48,7 +50,9 @@ export function Editor({ post }: EditorProps) {
         holder: "editor",
         onReady() {
           ref.current = editor
+          if (editorRef) editorRef.current = editor
         },
+        onChange: () => onContentChange?.(),
         placeholder: "Type here to write your post...",
         inlineToolbar: true,
         data: body.content,
@@ -63,7 +67,7 @@ export function Editor({ post }: EditorProps) {
         },
       })
     }
-  }, [post])
+  }, [post, editorRef, onContentChange])
 
   React.useEffect(() => {
     if (typeof window !== "undefined") {

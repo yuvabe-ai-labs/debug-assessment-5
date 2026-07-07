@@ -1,39 +1,42 @@
-import { notFound } from "next/navigation"
+"use client"
 
+import { useParams } from "next/navigation"
+import { useRef, useState } from "react"
+import type EditorJS from "@editorjs/editorjs"
+import { MOCK_POSTS } from "@/data/posts"
 import { Editor } from "@/components/editor"
+import { useEditorWordCount } from "@/hooks/use-editor-word-count"
+import { WordCountBadge } from "@/components/word-count-badge"
 
-// TODO: replace with real session + data layer (Tasks 3-4)
-const user = { id: "user-1", name: "Alex" }
+export default function EditorPage() {
+  const params = useParams()
+  const postId = params.postId as string
+  const mockPost = MOCK_POSTS.find((p) => p.id === postId) ?? MOCK_POSTS[0]
 
-async function getPostForUser(postId: string, userId: string) {
-  // Stub: Tasks 3-4 will wire this to real data
-  return {
-    id: postId,
-    title: "",
-    content: null,
-    published: false,
+  // Adapt mock post shape to what Editor expects
+  const post = {
+    id: mockPost.id,
+    title: mockPost.title,
+    content: mockPost.content,
+    published: mockPost.status === "published",
   }
-}
 
-interface EditorPageProps {
-  params: { postId: string }
-}
-
-export default async function EditorPage({ params }: EditorPageProps) {
-  const post = await getPostForUser(params.postId, user.id)
-
-  if (!post) {
-    notFound()
-  }
+  const editorRef = useRef<EditorJS | null>(null)
+  const [triggerCount, setTriggerCount] = useState(0)
+  const wordCount = useEditorWordCount(editorRef, triggerCount)
 
   return (
-    <Editor
-      post={{
-        id: post.id,
-        title: post.title,
-        content: post.content,
-        published: post.published,
-      }}
-    />
+    <div className="flex min-h-screen flex-col">
+      <div className="flex items-center justify-end border-b px-4 py-2">
+        <WordCountBadge count={wordCount} />
+      </div>
+      <div className="flex-1">
+        <Editor
+          post={post}
+          editorRef={editorRef}
+          onContentChange={() => setTriggerCount((c) => c + 1)}
+        />
+      </div>
+    </div>
   )
 }

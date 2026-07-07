@@ -1,13 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { useEffect } from "react"
 import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 
 import { cn } from "@/lib/utils"
-import { userNameSchema } from "@/lib/validations/user"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
@@ -18,58 +17,48 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { toast } from "@/components/ui/use-toast"
 import { Icons } from "@/components/icons"
+import type { User } from "@/types/shop"
+
+const schema = z.object({
+  name: z.string().min(3, "Name must be at least 3 characters").max(32),
+  bio: z.string().max(160).optional(),
+})
+
+type FormValues = z.infer<typeof schema>
 
 interface UserNameFormProps extends React.HTMLAttributes<HTMLFormElement> {
-  user: { id: string; name: string }
+  user: User
+  onSave?: (values: FormValues) => void
 }
 
-type FormData = z.infer<typeof userNameSchema>
-
-export function UserNameForm({ user, className, ...props }: UserNameFormProps) {
-  const router = useRouter()
+export function UserNameForm({ user, onSave, className, ...props }: UserNameFormProps) {
   const {
-    handleSubmit,
     register,
+    handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<FormData>({
-    resolver: zodResolver(userNameSchema),
-    defaultValues: {
-      name: user?.name || "",
-    },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: user.name, bio: user.bio ?? "" },
   })
-  const [isSaving, setIsSaving] = React.useState<boolean>(false)
 
-  async function onSubmit(data: FormData) {
+  const [isSaving, setIsSaving] = React.useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    reset({
+      name: user.name,
+      bio: user.bio ?? "",
+    })
+  }, [user, reset])
+
+  function onSubmit(values: FormValues) {
     setIsSaving(true)
-
-    const response = await fetch(`/api/users/${user.id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: data.name,
-      }),
-    })
-
+    onSave?.(values)
     setIsSaving(false)
-
-    if (!response?.ok) {
-      return toast({
-        title: "Something went wrong.",
-        description: "Your name was not updated. Please try again.",
-        variant: "destructive",
-      })
-    }
-
-    toast({
-      description: "Your name has been updated.",
-    })
-
-    router.refresh()
   }
 
   return (
@@ -86,7 +75,7 @@ export function UserNameForm({ user, className, ...props }: UserNameFormProps) {
             with.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-4">
           <div className="grid gap-1">
             <Label className="sr-only" htmlFor="name">
               Name
@@ -94,11 +83,23 @@ export function UserNameForm({ user, className, ...props }: UserNameFormProps) {
             <Input
               id="name"
               className="w-[400px]"
-              size={32}
+              placeholder="Your name"
               {...register("name")}
             />
-            {errors?.name && (
+            {errors.name && (
               <p className="px-1 text-xs text-red-600">{errors.name.message}</p>
+            )}
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="bio">Bio</Label>
+            <Textarea
+              id="bio"
+              placeholder="Tell us about yourself"
+              className="resize-none w-[400px]"
+              {...register("bio")}
+            />
+            {errors.bio && (
+              <p className="px-1 text-xs text-red-600">{errors.bio.message}</p>
             )}
           </div>
         </CardContent>
@@ -111,7 +112,7 @@ export function UserNameForm({ user, className, ...props }: UserNameFormProps) {
             {isSaving && (
               <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
             )}
-            <span>Save</span>
+            <span>Save Changes</span>
           </button>
         </CardFooter>
       </Card>

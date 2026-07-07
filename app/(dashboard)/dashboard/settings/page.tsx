@@ -1,16 +1,19 @@
+"use client"
+
+import { useState } from "react"
+import { MOCK_USER } from "@/data/users"
 import { DashboardHeader } from "@/components/header"
 import { DashboardShell } from "@/components/shell"
 import { UserNameForm } from "@/components/user-name-form"
+import type { User } from "@/types/shop"
 
-export const metadata = {
-  title: "Settings",
-  description: "Manage account and website settings.",
-}
+export default function SettingsPage() {
+  const [user, setUser] = useState<User>(MOCK_USER)
 
-// TODO: replace with real session (Task 3)
-const user = { id: "user-1", name: "Alex" }
+  function handleSave(values: { name: string; bio?: string }) {
+    setUser((prev) => ({ ...prev, ...values }))
+  }
 
-export default async function SettingsPage() {
   return (
     <DashboardShell>
       <DashboardHeader
@@ -18,7 +21,7 @@ export default async function SettingsPage() {
         text="Manage account and website settings."
       />
       <div className="grid gap-10">
-        <UserNameForm user={{ id: user.id, name: user.name || "" }} />
+        <UserNameForm user={user} onSave={handleSave} />
       </div>
     </DashboardShell>
   )
