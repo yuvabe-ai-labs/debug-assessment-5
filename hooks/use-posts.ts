@@ -5,14 +5,10 @@ import { MOCK_POSTS } from "@/data/posts"
 import type { Post } from "@/types/shop"
 
 export function usePosts() {
-  const [posts, setPosts] = useState<Post[]>(
-    [...MOCK_POSTS].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  )
+  const [posts, setPosts] = useState<Post[]>(MOCK_POSTS)
 
   const addPost = useCallback((post: Post) => {
-    setPosts((prev) =>
-      [post, ...prev].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    )
+    setPosts((prev) => [...prev, post])
   }, [])
 
   const updatePost = useCallback((id: string, updates: Partial<Post>) => {
