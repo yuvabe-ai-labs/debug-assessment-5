@@ -51,15 +51,3 @@ export type DashboardConfig = {
   sidebarNav: SidebarNavItem[]
 }
 
-export type SubscriptionPlan = {
-  name: string
-  description: string
-  stripePriceId: string
-}
-
-export type UserSubscriptionPlan = SubscriptionPlan & {
-  stripeCustomerId: string | null
-  stripeSubscriptionId: string | null
-  stripeCurrentPeriodEnd: number
-  isPro: boolean
-}

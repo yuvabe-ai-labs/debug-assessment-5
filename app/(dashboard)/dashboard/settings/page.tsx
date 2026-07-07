@@ -1,7 +1,3 @@
-import { redirect } from "next/navigation"
-
-import { authOptions } from "@/lib/auth"
-import { getCurrentUser } from "@/lib/session"
 import { DashboardHeader } from "@/components/header"
 import { DashboardShell } from "@/components/shell"
 import { UserNameForm } from "@/components/user-name-form"
@@ -11,13 +7,10 @@ export const metadata = {
   description: "Manage account and website settings.",
 }
 
+// TODO: replace with real session (Task 3)
+const user = { id: "user-1", name: "Alex" }
+
 export default async function SettingsPage() {
-  const user = await getCurrentUser()
-
-  if (!user) {
-    redirect(authOptions?.pages?.signIn || "/login")
-  }
-
   return (
     <DashboardShell>
       <DashboardHeader

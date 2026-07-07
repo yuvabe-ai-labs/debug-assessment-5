@@ -1,12 +1,11 @@
 import Link from "next/link"
-import { Post } from "@prisma/client"
 
 import { formatDate } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PostOperations } from "@/components/post-operations"
 
 interface PostItemProps {
-  post: Pick<Post, "id" | "title" | "published" | "createdAt">
+  post: { id: string; title: string; published: boolean; createdAt: Date }
 }
 
 export function PostItem({ post }: PostItemProps) {
