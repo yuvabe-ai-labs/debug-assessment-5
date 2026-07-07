@@ -1,8 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import { User } from "next-auth"
-import { signOut } from "next-auth/react"
 
 import {
   DropdownMenu,
@@ -13,8 +11,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { UserAvatar } from "@/components/user-avatar"
 
+type UserType = {
+  name?: string | null
+  email?: string | null
+  image?: string | null
+}
+
 interface UserAccountNavProps extends React.HTMLAttributes<HTMLDivElement> {
-  user: Pick<User, "name" | "image" | "email">
+  user: UserType
 }
 
 export function UserAccountNav({ user }: UserAccountNavProps) {
@@ -52,9 +56,7 @@ export function UserAccountNav({ user }: UserAccountNavProps) {
           className="cursor-pointer"
           onSelect={(event) => {
             event.preventDefault()
-            signOut({
-              callbackUrl: `${window.location.origin}/login`,
-            })
+            console.log("Sign out (mocked — no authentication)")
           }}
         >
           Sign out
