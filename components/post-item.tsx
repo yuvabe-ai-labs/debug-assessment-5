@@ -1,11 +1,12 @@
 import Link from "next/link"
 
 import { formatDate } from "@/lib/utils"
+import { PostStatusBadge } from "@/components/post-status-badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PostOperations } from "@/components/post-operations"
+import type { Post } from "@/types/shop"
 
 interface PostItemProps {
-  post: { id: string; title: string; published: boolean; createdAt: Date }
+  post: Post
 }
 
 export function PostItem({ post }: PostItemProps) {
@@ -18,13 +19,13 @@ export function PostItem({ post }: PostItemProps) {
         >
           {post.title}
         </Link>
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {formatDate(post.createdAt?.toDateString())}
-          </p>
+        <div className="flex items-center gap-2">
+          <PostStatusBadge status={post.status} />
+          <span className="text-sm text-muted-foreground">
+            {formatDate(post.createdAt)}
+          </span>
         </div>
       </div>
-      <PostOperations post={{ id: post.id, title: post.title }} />
     </div>
   )
 }
